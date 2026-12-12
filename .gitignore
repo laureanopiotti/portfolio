@@ -37,3 +37,6 @@ __pycache__/
 bin/
 dist/
 **/terraform.tfstate.d/
+
+# Personal planning notes (kept local)
+docs/PLAN.md
