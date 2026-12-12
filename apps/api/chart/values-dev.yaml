@@ -1,6 +1,2 @@
-# dev cluster. CI (M3) will bump image.tag here on every merge to main.
-image:
-  tag: "0.1.0"
-
-api:
-  replicas: 1
+# Overrides for the dev cluster
+replicas: 1

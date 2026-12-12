@@ -1,6 +1,3 @@
 apiVersion: v2
 name: web
-description: Static frontend (nginx) for the orders API
-type: application
 version: 0.1.0
-appVersion: "0.1.0"

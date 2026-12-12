@@ -1,4 +1,4 @@
-# Child of the root app: creates the namespaces from platform/namespaces/.
+# Creates the namespaces listed in platform/namespaces/
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -13,6 +13,4 @@ spec:
   destination:
     server: https://kubernetes.default.svc
   syncPolicy:
-    automated:
-      prune: false # deleting a namespace deletes everything in it; never by accident
-      selfHeal: true
+    automated: { prune: false, selfHeal: true } # prune off: deleting a namespace deletes everything in it

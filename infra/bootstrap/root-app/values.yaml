@@ -1,3 +1,0 @@
-repoURL: https://github.com/laureanopiotti/portfolio.git
-targetRevision: main
-env: dev # set by Terraform from the workspace name

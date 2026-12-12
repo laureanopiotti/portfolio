@@ -1,4 +1,4 @@
-# The api Helm chart, rendered with dev values, into the api namespace.
+# The api chart (backend) with dev values, in the api namespace
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -11,15 +11,10 @@ spec:
     targetRevision: main
     path: apps/api/chart
     helm:
-      valueFiles:
-        - values-dev.yaml
+      valueFiles: [values-dev.yaml]
   destination:
     server: https://kubernetes.default.svc
     namespace: api
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    retry:            # the api namespace may not exist yet on a fresh cluster
-      limit: 5
-      backoff: { duration: 10s, factor: 2, maxDuration: 3m }
+    automated: { prune: true, selfHeal: true }
+    retry: { limit: 10 } # on a fresh cluster, the namespace or Traefik may not exist yet

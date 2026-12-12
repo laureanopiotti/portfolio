@@ -1,20 +1,16 @@
-# Same namespaces in every cluster: the environment is the cluster, not the namespace.
+# The same namespaces in every cluster: the environment is the cluster, not the namespace.
 apiVersion: v1
 kind: Namespace
-metadata:
-  name: api
+metadata: { name: api }
 ---
 apiVersion: v1
 kind: Namespace
-metadata:
-  name: web
+metadata: { name: web }
 ---
 apiVersion: v1
 kind: Namespace
-metadata:
-  name: monitoring
+metadata: { name: monitoring }
 ---
 apiVersion: v1
 kind: Namespace
-metadata:
-  name: traefik
+metadata: { name: traefik }

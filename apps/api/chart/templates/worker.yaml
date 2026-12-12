@@ -1,30 +1,20 @@
+# The worker: same image as the API, different command (like a Celery worker).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}-worker
-  labels:
-    {{- include "api.labels" . | nindent 4 }}
-    app.kubernetes.io/component: worker
+  name: worker
 spec:
-  replicas: {{ .Values.worker.replicas }}
+  replicas: 1
   selector:
-    matchLabels:
-      {{- include "api.selector" (dict "root" . "component" "worker") | nindent 6 }}
+    matchLabels: { app: worker }
   template:
     metadata:
-      labels:
-        {{- include "api.labels" . | nindent 8 }}
-        app.kubernetes.io/component: worker
+      labels: { app: worker }
     spec:
       containers:
         - name: worker
-          image: {{ include "api.image" . }}   # same image, different command (like a Celery worker)
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: {{ .Values.image }}
           command: ["python", "worker.py"]
           env:
             - name: REDIS_HOST
-              value: {{ include "api.redisHost" . }}
-            - name: PROCESS_SECONDS
-              value: {{ .Values.worker.processSeconds | quote }}
-          resources:
-            {{- toYaml .Values.worker.resources | nindent 12 }}
+              value: redis
