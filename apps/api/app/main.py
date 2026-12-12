@@ -32,3 +32,7 @@ def get_order(oid: str):
         return r.hgetall(f"order:{oid}") or {"error": "not found"}
     except redis.exceptions.RedisError:
         raise HTTPException(status_code=503, detail="store unavailable, try again")
+
+@app.get("/fail")               # demo only: always fails, so `make break` can fire the error alert
+def fail():
+    raise HTTPException(status_code=500, detail="simulated failure")

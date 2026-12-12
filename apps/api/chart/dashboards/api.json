@@ -1,0 +1,34 @@
+{
+  "title": "API",
+  "uid": "api",
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "title": "Requests per second, by route",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (handler) (rate(http_requests_total{namespace=\"api\"}[1m]))", "legendFormat": "{{handler}}" }]
+    },
+    {
+      "title": "Errors (5xx), % of requests",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0 } },
+      "targets": [{ "expr": "100 * sum(rate(http_requests_total{namespace=\"api\", status=\"5xx\"}[1m])) / sum(rate(http_requests_total{namespace=\"api\"}[1m]))", "legendFormat": "5xx %" }]
+    },
+    {
+      "title": "Latency p95, by route",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{namespace=\"api\"}[5m])))", "legendFormat": "{{handler}}" }]
+    },
+    {
+      "title": "Pod restarts (last hour)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"api\"}[1h]))", "legendFormat": "{{pod}}" }]
+    }
+  ]
+}

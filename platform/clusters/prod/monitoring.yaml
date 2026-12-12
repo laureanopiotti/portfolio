@@ -17,6 +17,12 @@ spec:
           prometheusSpec:
             retention: 1d # keep 1 day of metrics, in memory only (no disk)
             serviceMonitorSelectorNilUsesHelmValues: false # scrape every ServiceMonitor, from any namespace
+            ruleSelectorNilUsesHelmValues: false # load every PrometheusRule (alerts), from any namespace
+        grafana:
+          additionalDataSources: # logs from Loki, next to the metrics
+            - name: Loki
+              type: loki
+              url: http://loki.monitoring:3100
         # kind runs these control-plane parts in a way Prometheus can't scrape; skip them
         kubeEtcd: { enabled: false }
         kubeControllerManager: { enabled: false }

@@ -1,0 +1,49 @@
+# How the api is monitored. All three objects are read by the monitoring stack:
+#   ServiceMonitor -> Prometheus scrapes /metrics
+#   ConfigMap      -> Grafana loads the dashboard (label grafana_dashboard: "1")
+#   PrometheusRule -> Prometheus evaluates the alert, Alertmanager receives it
+# On a fresh cluster the monitoring stack may not be installed yet: skip the dry run, Argo CD retries.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  selector:
+    matchLabels: { app: api }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  api.json: |-
+{{ .Files.Get "dashboards/api.json" | indent 4 }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: api
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  groups:
+    - name: api
+      rules:
+        - alert: ApiHighErrorRate
+          # share of requests answered with 5xx over the last 5 minutes
+          expr: |
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", status="5xx"}[5m]))
+              / sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}"}[5m])) > 0.05
+          for: 5m # must stay above 5% for 5 minutes before it fires
+          labels:
+            severity: critical
+          annotations:
+            summary: More than 5% of API requests are failing (5xx)
