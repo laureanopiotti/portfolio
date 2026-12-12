@@ -1,10 +1,12 @@
 import os, json, uuid
 import redis
 from fastapi import FastAPI, HTTPException
+from prometheus_fastapi_instrumentator import Instrumentator
 
 r = redis.Redis(host=os.environ["REDIS_HOST"], port=6379, decode_responses=True,
                 socket_connect_timeout=1, socket_timeout=1)   # fail fast, don't hang
 app = FastAPI()
+Instrumentator().instrument(app).expose(app)   # GET /metrics: request count, errors, latency per route
 
 @app.get("/healthz")            # liveness: process alive
 def healthz():

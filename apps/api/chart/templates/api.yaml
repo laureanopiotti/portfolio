@@ -29,10 +29,12 @@ apiVersion: v1
 kind: Service
 metadata:
   name: api
+  labels: { app: api } # the ServiceMonitor below finds the Service by this label
 spec:
   selector: { app: api }
   ports:
-    - port: 80
+    - name: http
+      port: 80
       targetPort: 8000
 ---
 apiVersion: networking.k8s.io/v1
@@ -64,3 +66,19 @@ metadata:
 spec:
   stripPrefix:
     prefixes: [/api]
+---
+# Tells Prometheus: scrape /metrics on the api Service every 15s
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api
+  annotations:
+    # on a fresh cluster the monitoring stack may not be installed yet; Argo CD retries
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  selector:
+    matchLabels: { app: api }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

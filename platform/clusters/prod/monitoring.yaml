@@ -1,0 +1,32 @@
+# Prometheus (collects metrics), Grafana (dashboards) and Alertmanager (sends alerts),
+# installed from the kube-prometheus-stack chart into the monitoring namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 96.2.1
+    helm:
+      valuesObject:
+        prometheus:
+          prometheusSpec:
+            retention: 1d # keep 1 day of metrics, in memory only (no disk)
+            serviceMonitorSelectorNilUsesHelmValues: false # scrape every ServiceMonitor, from any namespace
+        # kind runs these control-plane parts in a way Prometheus can't scrape; skip them
+        kubeEtcd: { enabled: false }
+        kubeControllerManager: { enabled: false }
+        kubeScheduler: { enabled: false }
+        kubeProxy: { enabled: false }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    retry: { limit: 10 }
+    syncOptions:
+      - ServerSideApply=true # this chart's CRDs are too big for a normal kubectl apply
