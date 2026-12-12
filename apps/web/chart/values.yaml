@@ -1,0 +1,16 @@
+image:
+  repository: portfolio/web
+  tag: ""                  # empty = Chart appVersion
+  pullPolicy: IfNotPresent # preloaded into kind with `kind load`
+
+replicas: 2
+port: 8080 # nginx-unprivileged listens on 8080
+
+ingress:
+  enabled: true
+  className: traefik
+  path: /
+
+resources:
+  requests: { cpu: 10m, memory: 16Mi }
+  limits: { memory: 32Mi }

@@ -13,7 +13,8 @@ This repo takes those skills to a production-style EKS setup.
 
 | Path | Purpose |
 |------|---------|
-| `apps/api/` | Orders API + worker: `app/` (code, Dockerfile) and `chart/` (Helm chart, `values-<env>.yaml`) |
+| `apps/api/` | Backend: orders API + worker + Redis. `app/` (code, Dockerfile), `chart/` (Helm chart, `values-<env>.yaml`) |
+| `apps/web/` | Frontend: one page on nginx, same `app/` + `chart/` layout |
 | `infra/kind/` | Layer 1: local `dev` and `prod` kind clusters |
 | `infra/bootstrap/` | Layer 2: Terraform installs Argo CD + the root Application (one workspace per cluster) |
 | `platform/clusters/<env>/` | Layer 3: Argo CD Applications per cluster (app-of-apps) |
@@ -29,6 +30,7 @@ Production would split this into app, infra and GitOps repos; why it is one repo
 ```bash
 make up ENV=dev          # kind cluster + Argo CD + root app (prod: ENV=prod)
 make argocd-ui ENV=dev   # https://localhost:8080 (prod: 9080)
+open http://localhost:8000   # the app on dev: / -> web, /api -> api (via Traefik)
 make down-all            # delete both clusters
 ```
 

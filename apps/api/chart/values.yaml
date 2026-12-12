@@ -4,6 +4,11 @@ image:
   tag: ""                   # empty = Chart appVersion
   pullPolicy: IfNotPresent  # kind has no registry: the image is preloaded with `kind load`
 
+ingress:
+  enabled: true
+  className: traefik
+  path: /api # Traefik strips this prefix before forwarding
+
 api:
   replicas: 2
   port: 8000

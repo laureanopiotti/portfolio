@@ -1,0 +1,39 @@
+# Third-party add-on: Traefik's own Helm chart, pulled from its chart repo (not from this git repo).
+# It is the cluster's entry point: kind maps localhost:8000 -> NodePort 30080 -> Traefik.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 43.2.0 # chart version (Traefik v3.8.1); pinned, bump by PR
+    helm:
+      valuesObject:
+        service:
+          spec:
+            type: NodePort # no cloud load balancer on kind; on EKS an ALB takes this role
+        ports:
+          web:
+            nodePort: 30080
+          websecure:
+            expose:
+              default: false # plain HTTP locally
+        ingressClass:
+          enabled: true
+          isDefaultClass: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true # Traefik's CRDs are too large for client-side apply annotations
+    retry:
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }

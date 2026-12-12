@@ -8,10 +8,9 @@ KCTX := kind-$(ENV)
 UI_PORT_dev  := 8080
 UI_PORT_prod := 9080
 
-# api image: kind has no registry, so we build locally and load it into the node.
-# The tag comes from the cluster's values file, so git stays the source of truth.
-API_VALUES := $(firstword $(wildcard apps/api/chart/values-$(ENV).yaml) apps/api/chart/values-dev.yaml)
-API_IMAGE  := portfolio/api:$(shell awk -F'"' '/^  tag:/{print $$2; exit}' $(API_VALUES))
+# App images: kind has no registry, so we build locally and load them into the node.
+# Each tag comes from the app's values-<env>.yaml, so git stays the source of truth.
+APPS := api web
 
 .PHONY: up down up-all down-all argocd-ui check-env image
 
@@ -40,6 +39,10 @@ argocd-ui: check-env  ## prints the admin password, then serves https://localhos
 	@echo "open https://localhost:$(UI_PORT_$(ENV))"
 	kubectl --context $(KCTX) -n argocd port-forward svc/argocd-server $(UI_PORT_$(ENV)):443
 
-image: check-env  ## build the api image and load it into the kind cluster
-	docker build -t $(API_IMAGE) apps/api/app
-	kind load docker-image $(API_IMAGE) --name $(ENV)
+image: check-env  ## build each app image and load it into the kind cluster
+	@for app in $(APPS); do \
+	  v=apps/$$app/chart/values-$(ENV).yaml; [ -f $$v ] || v=apps/$$app/chart/values-dev.yaml; \
+	  img=portfolio/$$app:$$(awk -F'"' '/^  tag:/{print $$2; exit}' $$v); \
+	  echo "== $$img -> $(ENV)"; \
+	  docker build -q -t $$img apps/$$app/app >/dev/null && kind load docker-image $$img --name $(ENV) || exit 1; \
+	done

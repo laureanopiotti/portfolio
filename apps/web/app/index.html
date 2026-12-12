@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 3rem auto; padding: 0 1rem; color: #1f2328; }
+    h1 { font-size: 1.4rem; }
+    form { display: flex; gap: .5rem; }
+    input { flex: 1; padding: .5rem; font: inherit; }
+    button { padding: .5rem 1rem; font: inherit; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #d0d7de; }
+    .queued { color: #9a6700; } .processing { color: #0969da; } .done { color: #1a7f37; } .error { color: #cf222e; }
+    small { color: #656d76; }
+  </style>
+</head>
+<body>
+  <h1>Orders</h1>
+  <p><small>web (nginx) &rarr; Traefik <code>/api</code> &rarr; api (FastAPI) &rarr; Redis queue &rarr; worker</small></p>
+  <form id="f">
+    <input id="item" value="book" aria-label="Item">
+    <button>Place order</button>
+  </form>
+  <table>
+    <thead><tr><th>Order</th><th>Item</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+<script>
+const rows = document.getElementById("rows");
+
+async function poll(id, cell) {
+  for (let i = 0; i < 30; i++) {
+    const res = await fetch(`/api/orders/${id}`);
+    const o = await res.json();
+    cell.textContent = o.status || o.error || res.status;
+    cell.className = o.status || "error";
+    if (o.status === "done") return;
+    await new Promise(r => setTimeout(r, 500));
+  }
+}
+
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const item = document.getElementById("item").value || "book";
+  const tr = rows.insertRow(0);
+  const [idCell, itemCell, statusCell] = [tr.insertCell(), tr.insertCell(), tr.insertCell()];
+  itemCell.textContent = item;
+  try {
+    const res = await fetch(`/api/orders?item=${encodeURIComponent(item)}`, { method: "POST" });
+    const o = await res.json();
+    if (!res.ok) throw new Error(o.detail || res.status);
+    idCell.textContent = o.id;
+    poll(o.id, statusCell);
+  } catch (err) {
+    statusCell.textContent = err.message;
+    statusCell.className = "error";
+  }
+});
+</script>
+</body>
+</html>
