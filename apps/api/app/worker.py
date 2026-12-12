@@ -6,8 +6,10 @@ delay = float(os.environ.get("PROCESS_SECONDS", "2"))
 print("worker started", flush=True)
 
 while True:
-    _, raw = r.brpop("orders:queue")          # waits until an order arrives
-    order = json.loads(raw)
+    item = r.brpop("orders:queue", timeout=1)  # wait up to 1s (under the client's 5s read timeout)
+    if item is None:
+        continue                              # no order yet, wait again
+    order = json.loads(item[1])
     r.hset(f"order:{order['id']}", "status", "processing")
     time.sleep(delay)                         # pretend to do work
     r.hset(f"order:{order['id']}", "status", "done")

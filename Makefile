@@ -5,7 +5,7 @@
 
 ENV ?= dev
 # App image tag; must match image: in apps/*/chart/values.yaml
-TAG := 0.1.0
+TAG := 0.1.1
 
 up:
 	kind create cluster --config infra/kind/kind-config-$(ENV).yaml
