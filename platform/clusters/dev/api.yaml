@@ -1,0 +1,25 @@
+# The api Helm chart, rendered with dev values, into the api namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/laureanopiotti/portfolio.git
+    targetRevision: main
+    path: apps/api/chart
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: api
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:            # the api namespace may not exist yet on a fresh cluster
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }

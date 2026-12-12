@@ -1,0 +1,25 @@
+# Defaults shared by every environment. values-<env>.yaml overrides them.
+image:
+  repository: portfolio/api # local image loaded into kind; ECR repo on EKS (M3)
+  tag: ""                   # empty = Chart appVersion
+  pullPolicy: IfNotPresent  # kind has no registry: the image is preloaded with `kind load`
+
+api:
+  replicas: 2
+  port: 8000
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 128Mi }
+
+worker:
+  replicas: 1
+  processSeconds: "2"
+  resources:
+    requests: { cpu: 25m, memory: 48Mi }
+    limits: { memory: 96Mi }
+
+redis:
+  image: redis:7.4-alpine
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits: { memory: 64Mi }

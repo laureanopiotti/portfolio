@@ -13,7 +13,7 @@ This repo takes those skills to a production-style EKS setup.
 
 | Path | Purpose |
 |------|---------|
-| `app/` | Sample service (containerized); moves to `apps/api/` in Step 2 |
+| `apps/api/` | Orders API + worker: `app/` (code, Dockerfile) and `chart/` (Helm chart, `values-<env>.yaml`) |
 | `infra/kind/` | Layer 1: local `dev` and `prod` kind clusters |
 | `infra/bootstrap/` | Layer 2: Terraform installs Argo CD + the root Application (one workspace per cluster) |
 | `platform/clusters/<env>/` | Layer 3: Argo CD Applications per cluster (app-of-apps) |
@@ -21,6 +21,8 @@ This repo takes those skills to a production-style EKS setup.
 | `infra/terraform/` | AWS infrastructure for EKS (later) |
 | `.github/workflows/` | CI/CD pipelines |
 | `docs/` | Plan, architecture notes, runbooks, screenshots |
+
+Production would split this into app, infra and GitOps repos; why it is one repo here: [ADR 0001](docs/adr/0001-repo-layout.md).
 
 ## Run it locally
 
