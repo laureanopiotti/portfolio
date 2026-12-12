@@ -1,0 +1,33 @@
+# Traefik, installed from its own Helm chart repo. It is the cluster's front door:
+# localhost:8000 (dev) or :9000 (prod) -> (kind) -> NodePort 30080 -> Traefik -> Ingress rules -> web or api
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 43.2.0
+    helm:
+      valuesObject:
+        service:
+          spec:
+            type: NodePort # kind has no cloud load balancer
+        ports:
+          web:
+            nodePort: 30080
+        providers:
+          kubernetesIngress:
+            publishedService:
+              enabled: false
+            ingressEndpoint:
+              ip: 127.0.0.1 # address shown on Ingresses, so Argo CD marks them Healthy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    retry: { limit: 10 }

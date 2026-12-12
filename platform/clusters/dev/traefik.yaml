@@ -1,5 +1,5 @@
 # Traefik, installed from its own Helm chart repo. It is the cluster's front door:
-# localhost:8000 -> (kind) -> NodePort 30080 -> Traefik -> Ingress rules -> web or api
+# localhost:8000 (dev) or :9000 (prod) -> (kind) -> NodePort 30080 -> Traefik -> Ingress rules -> web or api
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

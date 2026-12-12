@@ -1,0 +1,2 @@
+# Overrides for the prod cluster
+replicas: 2
