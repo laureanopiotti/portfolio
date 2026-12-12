@@ -13,12 +13,22 @@ This repo takes those skills to a production-style EKS setup.
 
 | Path | Purpose |
 |------|---------|
-| `app/` | Sample service (containerized) |
-| `infra/terraform/` | AWS infrastructure: VPC, EKS, IAM, ECR |
-| `k8s/helm/` | Helm chart(s) for the service |
-| `k8s/manifests/` | Raw manifests / kind experiments |
+| `app/` | Sample service (containerized); moves to `apps/api/` in Step 2 |
+| `infra/kind/` | Layer 1: local `dev` and `prod` kind clusters |
+| `infra/bootstrap/` | Layer 2: Terraform installs Argo CD + the root Application (one workspace per cluster) |
+| `platform/clusters/<env>/` | Layer 3: Argo CD Applications per cluster (app-of-apps) |
+| `platform/namespaces/` | Namespaces, same in every cluster |
+| `infra/terraform/` | AWS infrastructure for EKS (later) |
 | `.github/workflows/` | CI/CD pipelines |
-| `docs/` | Architecture notes, runbooks, ADRs |
+| `docs/` | Plan, architecture notes, runbooks, screenshots |
+
+## Run it locally
+
+```bash
+make up ENV=dev          # kind cluster + Argo CD + root app (prod: ENV=prod)
+make argocd-ui ENV=dev   # https://localhost:8080 (prod: 9080)
+make down-all            # delete both clusters
+```
 
 ## Roadmap
 

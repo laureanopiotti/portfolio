@@ -1,0 +1,4 @@
+apiVersion: v2
+name: root-app
+description: The app-of-apps root Application for one cluster
+version: 0.1.0

@@ -1,0 +1,9 @@
+# Layer 1: the local "dev" cluster. Created by: make up ENV=dev
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: dev
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # Traefik's NodePort, added in Step 3
+        hostPort: 8000         # so http://localhost:8000 reaches the dev cluster

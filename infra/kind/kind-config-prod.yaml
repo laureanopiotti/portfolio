@@ -1,0 +1,9 @@
+# Layer 1: the local "prod" cluster. Created by: make up ENV=prod
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: prod
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # Traefik's NodePort, added in Step 3
+        hostPort: 9000         # so http://localhost:9000 reaches the prod cluster
