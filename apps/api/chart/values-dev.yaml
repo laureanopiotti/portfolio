@@ -1,4 +1,4 @@
 # Settings for the dev cluster
 replicas: 1
 # Set by CI: .github/workflows/build.yaml
-image: portfolio/api:0.1.3
+image: ghcr.io/laureanopiotti/portfolio/api:ebaba2f18e7f598ecd6f8950fe4b33e2253c3072
