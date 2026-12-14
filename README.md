@@ -17,6 +17,14 @@ localhost:8000 → Traefik → /      → web  (nginx page)
                          → /api/* → api  (FastAPI) → Redis queue → worker
 ```
 
+## How a change ships
+
+1. Push app code to `main`. GitHub Actions (`build`) builds the image, pushes it to GHCR, and commits the new tag to `values-dev.yaml`.
+2. Argo CD on the dev cluster sees that commit and deploys it.
+3. Run the `promote` workflow. It opens a PR that copies dev's image tags to `values-prod.yaml`. Merging the PR deploys prod.
+
+CI never touches a cluster: it only writes to git. Rolling back is `git revert`.
+
 ## Repository layout
 
 | Path | What it holds |
@@ -27,6 +35,7 @@ localhost:8000 → Traefik → /      → web  (nginx page)
 | `infra/bootstrap/` | Layer 2: Terraform for Argo CD + the root Application |
 | `platform/clusters/<env>/` | Layer 3: the Argo CD Applications for each cluster |
 | `platform/namespaces/` | Namespaces, the same in every cluster |
+| `.github/workflows/` | CI: `build` (image + dev tag), `promote` (PR to prod) |
 | `docs/adr/` | Decision records |
 
 In production this would be three repos (app, infra, GitOps); why it is one here: [ADR 0001](docs/adr/0001-repo-layout.md).
@@ -36,7 +45,7 @@ In production this would be three repos (app, infra, GitOps); why it is one here
 Needs Docker, kind, Terraform and kubectl.
 
 ```bash
-make up ENV=dev              # cluster + app images + Argo CD
+make up ENV=dev              # cluster + Argo CD (images come from GHCR)
 open http://localhost:8000   # the app (prod cluster: localhost:9000)
 make argocd-ui ENV=dev       # Argo CD on https://localhost:8080
 make down ENV=dev            # delete the cluster
@@ -47,10 +56,10 @@ make down ENV=dev            # delete the cluster
 - [x] Bootstrap: kind clusters, Terraform installs Argo CD, app-of-apps
 - [x] Backend and frontend as Helm charts, deployed by Argo CD
 - [x] Traefik ingress with path routing
-- [ ] Prod cluster with its own values
-- [ ] Observability: Prometheus, Grafana, Loki, alerts
-- [ ] Security: RBAC, NetworkPolicy, Pod Security
-- [ ] CI: build, scan, push image, bump the tag in git
+- [x] Prod cluster with its own values
+- [x] Observability: Prometheus, Grafana, Loki, alerts
+- [x] Security: RBAC, NetworkPolicy, Pod Security
+- [x] CI: build and push images, bump the tag in git, promote to prod by PR
 - [ ] EKS with Terraform: VPC, EKS, IAM, Karpenter
 
 ## License

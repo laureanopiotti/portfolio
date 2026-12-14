@@ -1,2 +1,4 @@
-# Overrides for the prod cluster
+# Settings for the prod cluster
 replicas: 2
+# Set by CI: .github/workflows/promote.yaml
+image: portfolio/api:0.1.3

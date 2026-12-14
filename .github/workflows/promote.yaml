@@ -1,0 +1,34 @@
+# Promote to prod: copy the images dev is running into values-prod.yaml and open a PR.
+# Merging the PR is the approval; Argo CD then deploys prod.
+name: promote
+
+on: workflow_dispatch # "Run workflow" button
+
+permissions:
+  contents: write      # push the branch
+  pull-requests: write # open the PR
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Open a PR that copies dev's images to prod
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for app in api web; do
+            image=$(grep '^image:' apps/$app/chart/values-dev.yaml)
+            sed -i "s|^image: .*|$image|" apps/$app/chart/values-prod.yaml
+          done
+          if git diff --quiet; then echo "prod already runs what dev runs"; exit 0; fi
+
+          branch=promote-${GITHUB_SHA::7}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c $branch
+          git commit -am "prod: promote ${GITHUB_SHA::7}"
+          git push -u origin $branch
+          gh pr create --title "Promote ${GITHUB_SHA::7} to prod" \
+            --body "$(printf 'Images dev is running now:\n\n```diff\n%s\n```' "$(git diff HEAD~1 -U0)")"

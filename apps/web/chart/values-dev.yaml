@@ -1,2 +1,4 @@
-# Overrides for the dev cluster
+# Settings for the dev cluster
 replicas: 1
+# Set by CI: .github/workflows/build.yaml
+image: portfolio/web:0.1.3
