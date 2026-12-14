@@ -1,15 +1,23 @@
 # The same namespaces in every cluster: the environment is the cluster, not the namespace.
+# Pod Security "restricted": Kubernetes rejects pods in api and web that run as root,
+# can gain privileges, or keep Linux capabilities.
 apiVersion: v1
 kind: Namespace
-metadata: { name: api }
+metadata:
+  name: api
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
 ---
 apiVersion: v1
 kind: Namespace
-metadata: { name: web }
+metadata:
+  name: web
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
 ---
 apiVersion: v1
 kind: Namespace
-metadata: { name: monitoring }
+metadata: { name: monitoring } # node-exporter needs host access, so no "restricted" here
 ---
 apiVersion: v1
 kind: Namespace

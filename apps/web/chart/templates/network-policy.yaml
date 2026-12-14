@@ -1,0 +1,24 @@
+# Firewall rules between pods (like security groups in ECS/awsvpc).
+# Block all incoming traffic to every pod in this namespace...
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {} # every pod
+  policyTypes: [Ingress]
+---
+# ...then allow only Traefik to reach nginx
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web
+spec:
+  podSelector:
+    matchLabels: { app: web }
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: traefik }
+      ports:
+        - port: 8080

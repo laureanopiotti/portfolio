@@ -1,5 +1,11 @@
-# The API: a Deployment (runs the pods), a Service (stable name for them),
-# and an Ingress (Traefik sends /api/* here).
+# The API: a ServiceAccount (its identity), a Deployment (runs the pods),
+# a Service (stable name for them), and an Ingress (Traefik sends /api/* here).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api
+automountServiceAccountToken: false # the app never calls the Kubernetes API, so it gets no token
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -12,6 +18,10 @@ spec:
     metadata:
       labels: { app: api }
     spec:
+      serviceAccountName: api
+      securityContext: # required by Pod Security "restricted" (see platform/namespaces)
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: api
           image: {{ .Values.image }}
@@ -20,6 +30,9 @@ spec:
           env:
             - name: REDIS_HOST
               value: redis
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
           livenessProbe: # restart the container if this fails
             httpGet: { path: /healthz, port: 8000 }
           readinessProbe: # only send traffic once this passes

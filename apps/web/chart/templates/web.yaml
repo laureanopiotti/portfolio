@@ -1,4 +1,10 @@
 # The frontend: nginx serving one HTML page. Traefik sends every path not taken by /api here.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web
+automountServiceAccountToken: false # nginx never calls the Kubernetes API, so it gets no token
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -11,11 +17,18 @@ spec:
     metadata:
       labels: { app: web }
     spec:
+      serviceAccountName: web
+      securityContext: # required by Pod Security "restricted" (see platform/namespaces)
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: web
           image: {{ .Values.image }}
           ports:
             - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
 ---
 apiVersion: v1
 kind: Service
